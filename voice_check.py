@@ -6,7 +6,7 @@ import sys,io; from cryptography.fernet import Fernet
 TAG=sys.argv[1]; assert TAG.replace('_','').isalnum(); FK=Fernet(os.environ.pop('BOX_KEY').encode())
 def gh(*a): return subprocess.run(['gh','release',*a],capture_output=True,text=True)
 r=gh('download','box','-p',f'{TAG}.box','-D','/tmp'); assert r.returncode==0,r.stderr[-300:]
-open('/tmp/b.bin','wb').write(FK.decrypt(open(f'/tmp/{TAG}.box','rb').read())); os.makedirs('/tmp/a',exist_ok=True); os.makedirs('/tmp/w',exist_ok=True); tarfile.open('/tmp/b.bin').extractall('/tmp',filter='data'); S=sorted(glob.glob('/tmp/a/*.mp3'))
+open('/tmp/b.bin','wb').write(FK.decrypt(open(f'/tmp/{TAG}.box','rb').read())); os.makedirs('/tmp/a',exist_ok=True); os.makedirs('/tmp/w',exist_ok=True); tarfile.open('/tmp/b.bin').extractall('/tmp',filter='data'); PART=int(sys.argv[2]); S=sorted(glob.glob('/tmp/a/*.mp3'))[PART::5]
 for f in S: subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-ac','1','-ar','16000','/tmp/w/'+os.path.basename(f)[:-4]+'.wav'],check=True)
 print('clips',len(S),flush=True); sh('pip install -q uv; nproc; df -h / | tail -1')
 HEAD='''import glob,json,os,time,sys
@@ -36,7 +36,7 @@ def safe(f):
 SAVED=set()
 def up(f):
     for i in range(6):
-        n='/tmp/'+TAG+'_'+os.path.basename(f)+'.box'; open(n,'wb').write(FK.encrypt(open(f,'rb').read())); r=gh('upload','box',n,'--clobber')
+        n='/tmp/'+TAG+'_'+os.path.basename(f)[:-5]+f'_{PART}.box'; open(n,'wb').write(FK.encrypt(open(f,'rb').read())); r=gh('upload','box',n,'--clobber')
         if r.returncode==0: SAVED.add(f); print('saved',flush=True); return
         print('upload retry',flush=True); time.sleep(10*(i+1))
 def watch():
