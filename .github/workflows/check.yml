@@ -1,0 +1,22 @@
+name: voice-check
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'box name', required: true }
+permissions:
+  contents: write
+concurrency: { group: voice-check, cancel-in-progress: false }
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BOX_KEY: ${{ secrets.BOX_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; sudo apt-get update -q > /dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 sox > /dev/null; pip install -q cryptography > /dev/null; python voice_check.py "$TAG"
