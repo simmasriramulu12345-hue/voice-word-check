@@ -7,6 +7,7 @@ permissions:
   contents: write
 jobs:
   listen:
+    strategy: { fail-fast: false, max-parallel: 5, matrix: { part: [0,1,2,3,4] } }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -18,4 +19,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; sudo apt-get update -q > /dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 sox > /dev/null; pip install -q cryptography > /dev/null; python voice_check.py "$TAG"
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; sudo apt-get update -q > /dev/null; sudo apt-get install -y -q ffmpeg libsndfile1 sox > /dev/null; pip install -q cryptography > /dev/null; python voice_check.py "$TAG" ${{ matrix.part }}
